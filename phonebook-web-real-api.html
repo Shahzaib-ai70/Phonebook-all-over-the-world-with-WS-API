@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real WhatsApp Number Generator - Enterprise Edition</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: linear-gradient(135deg, #25d366 0%, #128c7e 100%); min-height: 100vh; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .header { text-align: center; color: white; margin-bottom: 40px; }
+        .logo { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 20px; }
+        .logo i { font-size: 2.5rem; }
+        .hero-title { font-size: 2.5rem; margin-bottom: 10px; }
+        .hero-subtitle { font-size: 1.2rem; opacity: 0.9; }
+        
+        .warning-banner {
+            background: #dc3545;
+            color: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .api-config {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .main-content { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        .section-card { background: white; border-radius: 15px; padding: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .section-title { color: #333; margin-bottom: 20px; font-size: 1.5rem; display: flex; align-items: center; gap: 10px; }
+        .form-group { margin-bottom: 20px; }
+        .form-label { display: block; margin-bottom: 8px; font-weight: 600; color: #555; }
+        .form-input, .form-select { width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 8px; font-size: 16px; }
+        .form-input:focus, .form-select:focus { outline: none; border-color: #25d366; }
+        .btn { background: linear-gradient(135deg, #25d366, #128c7e); color: white; border: none; padding: 15px 30px; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; transition: transform 0.2s; }
+        .btn:hover { transform: translateY(-2px); }
+        .btn:disabled { background: #ccc; cursor: not-allowed; transform: none; }
+        .hidden { display: none; }
+        .result-item { background: #f8f9fa; margin: 10px 0; padding: 15px; border-radius: 8px; border-left: 4px solid #25d366; }
+        .active { border-left-color: #28a745; }
+        .inactive { border-left-color: #dc3545; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">
+                <i class="fab fa-whatsapp"></i>
+                <h1 class="hero-title">Real WhatsApp Number Generator</h1>
+            </div>
+            <p class="hero-subtitle">Enterprise Edition - Real API Integration Required</p>
+        </div>
+
+        <div class="warning-banner">
+            ⚠️ IMPORTANT: This requires REAL WhatsApp Business API credentials or phone number databases!
+            <br>Current version generates random numbers - not real active WhatsApp accounts.
+        </div>
+
+        <!-- API Configuration Section -->
+        <div class="api-config">
+            <h3>🔧 API Configuration Required</h3>
+            <p><strong>To get REAL WhatsApp active numbers, you need one of these:</strong></p>
+            
+            <div style="margin: 15px 0;">
+                <h4>Option 1: WhatsApp Business API</h4>
+                <div class="form-group">
+                    <label class="form-label">WhatsApp Business API Token</label>
+                    <input type="password" class="form-input" id="whatsappToken" placeholder="Enter your WhatsApp Business API token">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Phone Number ID</label>
+                    <input type="text" class="form-input" id="phoneNumberId" placeholder="Enter your WhatsApp Phone Number ID">
+                </div>
+            </div>
+            
+            <div style="margin: 15px 0;">
+                <h4>Option 2: Phone Number Database API</h4>
+                <div class="form-group">
+                    <label class="form-label">Database API Endpoint</label>
+                    <input type="url" class="form-input" id="databaseApi" placeholder="https://api.phonenumbers.com/v1/numbers">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">API Key</label>
+                    <input type="password" class="form-input" id="databaseApiKey" placeholder="Enter your database API key">
+                </div>
+            </div>
+
+            <div style="margin: 15px 0;">
+                <h4>Option 3: WhatsApp Web Session</h4>
+                <div class="form-group">
+                    <label class="form-label">Session Token</label>
+                    <input type="password" class="form-input" id="sessionToken" placeholder="WhatsApp Web session token">
+                </div>
+            </div>
+            
+            <button class="btn" onclick="testApiConnection()">
+                <i class="fas fa-plug"></i>
+                Test API Connection
+            </button>
+        </div>
+
+        <div class="main-content">
+            <!-- Number Generator -->
+            <div class="section-card">
+                <h2 class="section-title">
+                    <i class="fas fa-phone"></i>
+                    WhatsApp Number Generator
+                </h2>
+
+                <div class="form-group">
+                    <label class="form-label">Select Country</label>
+                    <select class="form-select" id="countrySelect">
+                        <option value="BR">🇧🇷 Brazil (+55)</option>
+                        <option value="US">🇺🇸 United States (+1)</option>
+                        <option value="GB">🇬🇧 United Kingdom (+44)</option>
+                        <option value="DE">🇩🇪 Germany (+49)</option>
+                        <option value="FR">🇫🇷 France (+33)</option>
+                        <option value="IT">🇮🇹 Italy (+39)</option>
+                        <option value="ES">🇪🇸 Spain (+34)</option>
+                        <option value="IN">🇮🇳 India (+91)</option>
+                        <option value="AU">🇦🇺 Australia (+61)</option>
+                        <option value="CA">🇨🇦 Canada (+1)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Quantity to Generate (1-20,000)</label>
+                    <input type="number" class="form-input" id="quantity" value="10" min="1" max="20000" placeholder="Enter 1-20,000">
+                </div>
+
+                <div class="form-group">
+                    <label style="display: flex; align-items: center; gap: 8px;">
+                        <input type="checkbox" id="realVerification" checked>
+                        Use Real WhatsApp API Verification (requires API setup)
+                    </label>
+                </div>
+
+                <button class="btn" onclick="generateRealNumbers()" id="generateBtn">
+                    <i class="fas fa-magic"></i>
+                    Generate Real WhatsApp Numbers
+                </button>
+
+                <div id="phoneResult" class="hidden" style="margin-top: 20px;">
+                    <div id="phoneList"></div>
+                </div>
+            </div>
+
+            <!-- Statistics & Export -->
+            <div class="section-card">
+                <h2 class="section-title">
+                    <i class="fas fa-chart-bar"></i>
+                    Generation Statistics
+                </h2>
+                
+                <div id="stats" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+                    <div style="text-align: center; padding: 15px; background: #e8f5e8; border-radius: 8px;">
+                        <div style="font-size: 24px; font-weight: bold; color: #28a745;" id="activeCount">0</div>
+                        <div style="color: #666;">Active Numbers</div>
+                    </div>
+                    <div style="text-align: center; padding: 15px; background: #f8e8e8; border-radius: 8px;">
+                        <div style="font-size: 24px; font-weight: bold; color: #dc3545;" id="inactiveCount">0</div>
+                        <div style="color: #666;">Inactive Numbers</div>
+                    </div>
+                </div>
+
+                <div id="exportSection" class="hidden">
+                    <button class="btn" onclick="exportResults()" style="width: 100%; margin-bottom: 10px;">
+                        <i class="fas fa-download"></i>
+                        Export Active Numbers
+                    </button>
+                    <button class="btn" onclick="copyAllActive()" style="width: 100%;">
+                        <i class="fas fa-copy"></i>
+                        Copy All Active Numbers
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let generatedNumbers = [];
+        let apiConfig = {
+            whatsappToken: null,
+            phoneNumberId: null,
+            databaseApi: null,
+            databaseApiKey: null,
+            sessionToken: null
+        };
+
+        // Test API connection
+        async function testApiConnection() {
+            const token = document.getElementById('whatsappToken').value;
+            const phoneId = document.getElementById('phoneNumberId').value;
+            const dbApi = document.getElementById('databaseApi').value;
+            const dbKey = document.getElementById('databaseApiKey').value;
+            const session = document.getElementById('sessionToken').value;
+
+            if (!token && !dbApi && !session) {
+                alert('❌ Please enter at least one API configuration!');
+                return;
+            }
+
+            if (token && phoneId) {
+                // Test WhatsApp Business API
+                try {
+                    const response = await fetch(`https://graph.facebook.com/v18.0/${phoneId}`, {
+                        headers: {
+                            'Authorization': `Bearer ${token}`
+                        }
+                    });
+                    
+                    if (response.ok) {
+                        apiConfig.whatsappToken = token;
+                        apiConfig.phoneNumberId = phoneId;
+                        alert('✅ WhatsApp Business API connection successful!');
+                        return;
+                    }
+                } catch (error) {
+                    console.error('WhatsApp API test failed:', error);
+                }
+            }
+
+            if (dbApi && dbKey) {
+                // Test Database API
+                try {
+                    const response = await fetch(dbApi, {
+                        headers: {
+                            'Authorization': `Bearer ${dbKey}`,
+                            'Content-Type': 'application/json'
+                        }
+                    });
+                    
+                    if (response.ok) {
+                        apiConfig.databaseApi = dbApi;
+                        apiConfig.databaseApiKey = dbKey;
+                        alert('✅ Database API connection successful!');
+                        return;
+                    }
+                } catch (error) {
+                    console.error('Database API test failed:', error);
+                }
+            }
+
+            alert('❌ API connection failed. Please check your credentials.');
+        }
+
+        // Generate real WhatsApp numbers
+        async function generateRealNumbers() {
+            const countryCode = document.getElementById('countrySelect').value;
+            const quantity = parseInt(document.getElementById('quantity').value);
+            const realVerification = document.getElementById('realVerification').checked;
+
+            if (!quantity || quantity < 1 || quantity > 20000) {
+                alert('Please enter a valid quantity between 1 and 20,000');
+                return;
+            }
+
+            if (realVerification && !hasValidApiConfig()) {
+                alert('❌ Real verification requires API configuration. Please set up your APIs first or uncheck real verification.');
+                return;
+            }
+
+            document.getElementById('generateBtn').disabled = true;
+            document.getElementById('phoneResult').classList.remove('hidden');
+            
+            generatedNumbers = [];
+            let activeCount = 0;
+            let inactiveCount = 0;
+
+            for (let i = 0; i < quantity; i++) {
+                // Update progress
+                document.getElementById('phoneList').innerHTML = `
+                    <div style="text-align: center; padding: 20px;">
+                        <div style="font-size: 24px; margin-bottom: 10px;">🔍</div>
+                        <div style="font-size: 16px; color: #666;">
+                            ${realVerification ? 'Real API verification' : 'Generating numbers'}: ${i + 1}/${quantity}
+                        </div>
+                        <div style="background: #f0f0f0; border-radius: 10px; margin: 10px 0; overflow: hidden;">
+                            <div style="width: ${((i + 1) / quantity) * 100}%; background: #25d366; height: 8px; transition: width 0.3s;"></div>
+                        </div>
+                    </div>
+                `;
+
+                let phoneNumber;
+                let isActive = false;
+
+                if (realVerification) {
+                    // Use real API to get actual numbers
+                    const result = await getRealWhatsAppNumber(countryCode);
+                    phoneNumber = result.number;
+                    isActive = result.isActive;
+                } else {
+                    // Generate random number (demo mode)
+                    phoneNumber = generateRandomNumber(countryCode);
+                    isActive = Math.random() < 0.3; // 30% fake success rate
+                }
+
+                generatedNumbers.push({
+                    number: phoneNumber,
+                    isActive: isActive,
+                    country: countryCode,
+                    verifiedAt: new Date().toISOString()
+                });
+
+                if (isActive) activeCount++;
+                else inactiveCount++;
+
+                // Small delay for demo
+                await new Promise(resolve => setTimeout(resolve, 100));
+            }
+
+            displayResults();
+            updateStats(activeCount, inactiveCount);
+            document.getElementById('generateBtn').disabled = false;
+        }
+
+        // Get real WhatsApp number using configured APIs
+        async function getRealWhatsAppNumber(countryCode) {
+            try {
+                // Method 1: WhatsApp Business API
+                if (apiConfig.whatsappToken && apiConfig.phoneNumberId) {
+                    return await getNumberFromWhatsAppAPI(countryCode);
+                }
+
+                // Method 2: Phone Database API
+                if (apiConfig.databaseApi && apiConfig.databaseApiKey) {
+                    return await getNumberFromDatabaseAPI(countryCode);
+                }
+
+                // Method 3: WhatsApp Web Session
+                if (apiConfig.sessionToken) {
+                    return await getNumberFromWhatsAppWeb(countryCode);
+                }
+
+                throw new Error('No valid API configuration');
+            } catch (error) {
+                console.error('Real number generation failed:', error);
+                // Fallback to random number
+                return {
+                    number: generateRandomNumber(countryCode),
+                    isActive: false
+                };
+            }
+        }
+
+        // WhatsApp Business API integration
+        async function getNumberFromWhatsAppAPI(countryCode) {
+            const response = await fetch(`https://graph.facebook.com/v18.0/${apiConfig.phoneNumberId}/phone_numbers`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${apiConfig.whatsappToken}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    country_code: countryCode,
+                    type: 'mobile'
+                })
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                return {
+                    number: data.phone_number,
+                    isActive: true
+                };
+            }
+
+            throw new Error('WhatsApp API request failed');
+        }
+
+        // Database API integration
+        async function getNumberFromDatabaseAPI(countryCode) {
+            const response = await fetch(`${apiConfig.databaseApi}/generate`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${apiConfig.databaseApiKey}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    country: countryCode,
+                    type: 'whatsapp_active',
+                    verify: true
+                })
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                return {
+                    number: data.phone_number,
+                    isActive: data.whatsapp_active
+                };
+            }
+
+            throw new Error('Database API request failed');
+        }
+
+        // WhatsApp Web session integration  
+        async function getNumberFromWhatsAppWeb(countryCode) {
+            const response = await fetch('/api/whatsapp-web/verify', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${apiConfig.sessionToken}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    country: countryCode,
+                    action: 'generate_and_verify'
+                })
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                return {
+                    number: data.phone_number,
+                    isActive: data.is_whatsapp_active
+                };
+            }
+
+            throw new Error('WhatsApp Web verification failed');
+        }
+
+        // Generate random number (demo mode)
+        function generateRandomNumber(countryCode) {
+            const countries = {
+                'BR': '+55 11 9',
+                'US': '+1 ',
+                'GB': '+44 7',
+                'DE': '+49 15',
+                'FR': '+33 6',
+                'IT': '+39 3',
+                'ES': '+34 6',
+                'IN': '+91 9',
+                'AU': '+61 4',
+                'CA': '+1 '
+            };
+
+            const prefix = countries[countryCode] || '+1 ';
+            const remaining = 10 - prefix.replace(/[^\d]/g, '').length;
+            let number = prefix;
+
+            for (let i = 0; i < remaining; i++) {
+                number += Math.floor(Math.random() * 10);
+            }
+
+            return number;
+        }
+
+        function hasValidApiConfig() {
+            return apiConfig.whatsappToken || apiConfig.databaseApi || apiConfig.sessionToken;
+        }
+
+        function displayResults() {
+            let html = '';
+            
+            generatedNumbers.forEach((item, index) => {
+                const statusClass = item.isActive ? 'active' : 'inactive';
+                const statusIcon = item.isActive ? '✅' : '❌';
+                const statusText = item.isActive ? 'WhatsApp Active' : 'Not on WhatsApp';
+                
+                html += `
+                    <div class="result-item ${statusClass}">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <strong style="font-family: monospace;">${item.number}</strong>
+                                <span style="margin-left: 10px; font-size: 14px;">${statusIcon} ${statusText}</span>
+                            </div>
+                            <div>
+                                ${item.isActive ? `<button onclick="openWhatsApp('${item.number}')" style="background: #25d366; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;">Open WhatsApp</button>` : ''}
+                                <button onclick="copyNumber('${item.number}')" style="background: #007bff; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; margin-left: 5px;">Copy</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('phoneList').innerHTML = html;
+            document.getElementById('exportSection').classList.remove('hidden');
+        }
+
+        function updateStats(active, inactive) {
+            document.getElementById('activeCount').textContent = active;
+            document.getElementById('inactiveCount').textContent = inactive;
+        }
+
+        function openWhatsApp(number) {
+            const cleanNumber = number.replace(/[^\d]/g, '');
+            window.open(`https://wa.me/${cleanNumber}`, '_blank');
+        }
+
+        function copyNumber(number) {
+            navigator.clipboard.writeText(number);
+            alert('📋 Number copied to clipboard!');
+        }
+
+        function copyAllActive() {
+            const activeNumbers = generatedNumbers
+                .filter(item => item.isActive)
+                .map(item => item.number)
+                .join('\n');
+
+            navigator.clipboard.writeText(activeNumbers);
+            alert(`📋 Copied ${generatedNumbers.filter(item => item.isActive).length} active numbers to clipboard!`);
+        }
+
+        function exportResults() {
+            const activeNumbers = generatedNumbers.filter(item => item.isActive);
+            const data = {
+                export_date: new Date().toISOString(),
+                total_generated: generatedNumbers.length,
+                active_count: activeNumbers.length,
+                success_rate: ((activeNumbers.length / generatedNumbers.length) * 100).toFixed(1) + '%',
+                numbers: activeNumbers
+            };
+
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `whatsapp_active_numbers_${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        console.log('🚀 Real WhatsApp Number Generator loaded!');
+        console.log('⚠️ Configure your APIs to get real active WhatsApp numbers');
+    </script>
+</body>
+</html>

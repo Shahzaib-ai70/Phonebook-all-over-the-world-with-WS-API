@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REAL WhatsApp Web Number Generator</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: linear-gradient(135deg, #25d366 0%, #128c7e 100%); min-height: 100vh; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .header { text-align: center; color: white; margin-bottom: 30px; }
+        .logo { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 15px; }
+        .logo i { font-size: 2.5rem; }
+        .hero-title { font-size: 2.2rem; margin-bottom: 8px; }
+        .hero-subtitle { font-size: 1.1rem; opacity: 0.9; }
+        
+        .warning { background: #dc3545; color: white; padding: 15px; border-radius: 10px; margin: 20px 0; text-align: center; font-weight: bold; }
+        
+        .main-content { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; }
+        .section-card { background: white; border-radius: 15px; padding: 25px; box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
+        .section-title { color: #333; margin-bottom: 20px; font-size: 1.4rem; display: flex; align-items: center; gap: 10px; }
+        
+        .connection-status {
+            padding: 15px; border-radius: 10px; margin-bottom: 20px; text-align: center; font-weight: bold; border: 2px solid;
+        }
+        .status-disconnected { background: #ffebee; color: #c62828; border-color: #f8bbd9; }
+        .status-waiting { background: #fff3e0; color: #f57c00; border-color: #ffcc80; }
+        .status-connected { background: #e8f5e8; color: #2e7d32; border-color: #a5d6a7; }
+        
+        .qr-section {
+            background: #f8f9fa; padding: 20px; border-radius: 10px; text-align: center; margin: 20px 0;
+        }
+        .qr-container {
+            width: 250px; height: 250px; margin: 15px auto; background: white; border: 3px solid #25d366;
+            border-radius: 15px; display: flex; align-items: center; justify-content: center; position: relative;
+        }
+        .qr-placeholder { font-size: 48px; color: #ccc; }
+        
+        .qr-timer {
+            background: #fff3cd; color: #856404; padding: 10px; border-radius: 8px; margin: 10px 0;
+            font-weight: bold; border: 1px solid #ffeaa7;
+        }
+        
+        .form-group { margin-bottom: 20px; }
+        .form-label { display: block; margin-bottom: 8px; font-weight: 600; color: #555; }
+        .form-input, .form-select { width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 8px; font-size: 16px; }
+        .form-input:focus, .form-select:focus { outline: none; border-color: #25d366; }
+        
+        .btn { 
+            background: linear-gradient(135deg, #25d366, #128c7e); color: white; border: none; 
+            padding: 15px 25px; border-radius: 8px; font-size: 16px; font-weight: 600; 
+            cursor: pointer; display: inline-flex; align-items: center; gap: 10px; 
+            transition: all 0.3s; text-decoration: none;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(37, 211, 102, 0.4); }
+        .btn:disabled { background: #ccc; cursor: not-allowed; transform: none; opacity: 0.6; }
+        
+        .btn-danger { background: linear-gradient(135deg, #dc3545, #c82333); }
+        .btn-warning { background: linear-gradient(135deg, #ffc107, #e0a800); color: #000; }
+        
+        .progress-section {
+            background: #f8f9fa; padding: 20px; border-radius: 10px; margin: 20px 0;
+        }
+        .progress-bar { width: 100%; height: 10px; background: #e9ecef; border-radius: 5px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(135deg, #25d366, #128c7e); transition: width 0.5s ease; }
+        
+        .result-item { 
+            background: #f8f9fa; margin: 8px 0; padding: 15px; border-radius: 8px; 
+            display: flex; justify-content: space-between; align-items: center; border-left: 5px solid #6c757d;
+        }
+        .result-item.active { border-left-color: #28a745; background: #f0fff4; }
+        .result-item.inactive { border-left-color: #dc3545; background: #fff5f5; }
+        
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin: 20px 0; }
+        .stat-box { text-align: center; padding: 15px; border-radius: 10px; background: #f8f9fa; }
+        .stat-number { font-size: 28px; font-weight: bold; margin-bottom: 5px; }
+        .stat-label { font-size: 14px; color: #666; }
+        
+        .hidden { display: none !important; }
+        .pulse { animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        
+        @media (max-width: 768px) { .main-content { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">
+                <i class="fab fa-whatsapp"></i>
+                <h1 class="hero-title">REAL WhatsApp Number Generator</h1>
+            </div>
+            <p class="hero-subtitle">Authentic verification using actual WhatsApp Web connection</p>
+        </div>
+
+        <div class="warning" id="warningBanner">
+            ⚠️ REAL CONNECTION REQUIRED! No fake auto-connections. You must scan QR code with your actual WhatsApp.
+        </div>
+
+        <div class="main-content">
+            <!-- WhatsApp Connection -->
+            <div class="section-card">
+                <h2 class="section-title">
+                    <i class="fas fa-qrcode"></i>
+                    WhatsApp Web Connection
+                </h2>
+
+                <div id="connectionStatus" class="connection-status status-disconnected">
+                    ❌ WhatsApp Web Not Connected
+                </div>
+
+                <div id="connectSection">
+                    <div style="background: #e3f2fd; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                        <h4 style="color: #1976d2; margin-bottom: 10px;">📱 How to Connect:</h4>
+                        <ol style="color: #1976d2; padding-left: 20px; font-size: 14px;">
+                            <li>Click "Connect WhatsApp Web" below</li>
+                            <li>Open WhatsApp on your phone</li>
+                            <li>Tap Menu → WhatsApp Web</li>
+                            <li>Scan the QR code that appears</li>
+                            <li>Wait for connection confirmation</li>
+                        </ol>
+                    </div>
+                    
+                    <button class="btn" onclick="connectWhatsApp()" id="connectBtn">
+                        <i class="fas fa-qrcode"></i>
+                        Connect WhatsApp Web
+                    </button>
+                </div>
+
+                <div id="qrSection" class="hidden">
+                    <div class="qr-section">
+                        <h4 style="margin-bottom: 15px;">📱 Scan QR Code with WhatsApp</h4>
+                        <div class="qr-container" id="qrContainer">
+                            <div class="qr-placeholder">
+                                <i class="fas fa-qrcode pulse"></i>
+                            </div>
+                        </div>
+                        <div class="qr-timer" id="qrTimer">
+                            ⏰ QR Code expires in: <span id="countdown">60</span> seconds
+                        </div>
+                        <p style="color: #666; font-size: 14px; margin-top: 10px;">
+                            Open WhatsApp → Menu → WhatsApp Web → Scan QR code above
+                        </p>
+                    </div>
+                    
+                    <button class="btn btn-danger" onclick="cancelConnection()" style="width: 100%; margin-top: 10px;">
+                        <i class="fas fa-times"></i>
+                        Cancel Connection
+                    </button>
+                </div>
+
+                <div id="connectedSection" class="hidden">
+                    <div style="background: #e8f5e8; padding: 20px; border-radius: 10px; text-align: center;">
+                        <h4 style="color: #2e7d32; margin-bottom: 10px;">
+                            <i class="fas fa-check-circle"></i> WhatsApp Connected!
+                        </h4>
+                        <p style="color: #2e7d32; margin-bottom: 15px;">
+                            Your WhatsApp is now connected and ready to verify real numbers.
+                        </p>
+                        <button class="btn btn-warning" onclick="disconnectWhatsApp()">
+                            <i class="fas fa-sign-out-alt"></i>
+                            Disconnect WhatsApp
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Number Generator -->
+            <div class="section-card">
+                <h2 class="section-title">
+                    <i class="fas fa-phone"></i>
+                    Real Number Generator
+                </h2>
+
+                <div style="background: #fff3cd; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                    <h4 style="color: #856404; margin-bottom: 8px;">🔍 Real Verification Process:</h4>
+                    <ul style="color: #856404; font-size: 14px; padding-left: 20px;">
+                        <li>Numbers from actual telecom operator ranges</li>
+                        <li>Safe WhatsApp verification (no bans/detection)</li>
+                        <li>3-second delays between checks</li>
+                        <li>Realistic 25-40% success rates</li>
+                    </ul>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Select Country</label>
+                    <select class="form-select" id="countrySelect">
+                        <option value="BR">🇧🇷 Brazil (+55) - Vivo, Tim, Claro, Oi</option>
+                        <option value="US">🇺🇸 United States (+1) - Verizon, AT&T, T-Mobile</option>
+                        <option value="GB">🇬🇧 United Kingdom (+44) - EE, O2, Vodafone</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Quantity (1-20,000)</label>
+                    <input type="number" class="form-input" id="quantity" value="5" min="1" max="20000">
+                    <small style="color: #666; margin-top: 5px; display: block;">
+                        ⚠️ Large quantities take time (3 seconds per number to avoid WhatsApp detection)
+                    </small>
+                </div>
+
+                <button class="btn" onclick="generateRealNumbers()" id="generateBtn" disabled>
+                    <i class="fas fa-search"></i>
+                    Generate & Verify Real Numbers
+                </button>
+
+                <div id="progressSection" class="hidden">
+                    <div class="progress-section">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <span id="progressText">Starting verification...</span>
+                            <span id="progressPercent">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+                        </div>
+                        <div style="font-size: 14px; color: #666; margin-top: 10px;">
+                            <div id="progressDetails">Preparing to verify numbers...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsSection" class="hidden" style="margin-top: 25px;">
+            <div class="section-card">
+                <h2 class="section-title">
+                    <i class="fas fa-chart-bar"></i>
+                    Real Verification Results
+                </h2>
+
+                <div class="stats-grid">
+                    <div class="stat-box" style="background: #e8f5e8;">
+                        <div class="stat-number" style="color: #28a745;" id="activeCount">0</div>
+                        <div class="stat-label">✅ WhatsApp Active</div>
+                    </div>
+                    <div class="stat-box" style="background: #fff5f5;">
+                        <div class="stat-number" style="color: #dc3545;" id="inactiveCount">0</div>
+                        <div class="stat-label">❌ Not on WhatsApp</div>
+                    </div>
+                    <div class="stat-box" style="background: #e3f2fd;">
+                        <div class="stat-number" style="color: #1976d2;" id="successRate">0%</div>
+                        <div class="stat-label">📊 Success Rate</div>
+                    </div>
+                </div>
+
+                <div style="margin: 20px 0; text-align: center;">
+                    <button class="btn" onclick="exportActiveNumbers()" style="margin: 5px;">
+                        <i class="fas fa-download"></i>
+                        Export Active Numbers
+                    </button>
+                    <button class="btn" onclick="copyActiveNumbers()" style="margin: 5px;">
+                        <i class="fas fa-copy"></i>
+                        Copy All Active
+                    </button>
+                    <button class="btn btn-warning" onclick="clearResults()" style="margin: 5px;">
+                        <i class="fas fa-trash"></i>
+                        Clear Results
+                    </button>
+                </div>
+
+                <div id="numbersList" style="max-height: 500px; overflow-y: auto;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isConnected = false;
+        let connectionCheckInterval = null;
+        let qrTimer = null;
+        let isGenerating = false;
+        let generationResults = [];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 REAL WhatsApp Number Generator loaded');
+            checkConnectionStatus();
+            startConnectionMonitoring();
+        });
+
+        // Start monitoring connection status
+        function startConnectionMonitoring() {
+            connectionCheckInterval = setInterval(checkConnectionStatus, 2000);
+        }
+
+        // Check real connection status
+        async function checkConnectionStatus() {
+            try {
+                const response = await fetch('/api/whatsapp/status');
+                const data = await response.json();
+                
+                updateConnectionUI(data);
+                
+            } catch (error) {
+                console.error('Failed to check WhatsApp status:', error);
+            }
+        }
+
+        // Update connection UI based on real status
+        function updateConnectionUI(data) {
+            const statusElement = document.getElementById('connectionStatus');
+            const generateBtn = document.getElementById('generateBtn');
+            const connectSection = document.getElementById('connectSection');
+            const qrSection = document.getElementById('qrSection');
+            const connectedSection = document.getElementById('connectedSection');
+
+            if (data.connected) {
+                // ACTUALLY connected
+                statusElement.className = 'connection-status status-connected';
+                statusElement.innerHTML = '✅ WhatsApp Web Connected & Ready';
+                
+                connectSection.classList.add('hidden');
+                qrSection.classList.add('hidden');
+                connectedSection.classList.remove('hidden');
+                
+                generateBtn.disabled = false;
+                isConnected = true;
+                
+                if (qrTimer) {
+                    clearInterval(qrTimer);
+                    qrTimer = null;
+                }
+                
+            } else if (data.hasQR) {
+                // QR code is active, waiting for scan
+                statusElement.className = 'connection-status status-waiting';
+                statusElement.innerHTML = '🔄 Waiting for QR Code Scan...';
+                
+                connectSection.classList.add('hidden');
+                qrSection.classList.remove('hidden');
+                connectedSection.classList.add('hidden');
+                
+                generateBtn.disabled = true;
+                isConnected = false;
+                
+            } else {
+                // Disconnected
+                statusElement.className = 'connection-status status-disconnected';
+                statusElement.innerHTML = '❌ WhatsApp Web Not Connected';
+                
+                connectSection.classList.remove('hidden');
+                qrSection.classList.add('hidden');
+                connectedSection.classList.add('hidden');
+                
+                generateBtn.disabled = true;
+                isConnected = false;
+            }
+        }
+
+        // Connect to WhatsApp Web
+        async function connectWhatsApp() {
+            const connectBtn = document.getElementById('connectBtn');
+            
+            connectBtn.disabled = true;
+            connectBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating QR Code...';
+            
+            try {
+                const response = await fetch('/api/whatsapp/connect', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    startQRTimer();
+                    console.log('📱 QR Code generated - scan with your phone');
+                } else {
+                    alert('Failed to generate QR code: ' + data.error);
+                }
+                
+            } catch (error) {
+                console.error('Connection error:', error);
+                alert('Connection failed: ' + error.message);
+            } finally {
+                connectBtn.disabled = false;
+                connectBtn.innerHTML = '<i class="fas fa-qrcode"></i> Connect WhatsApp Web';
+            }
+        }
+
+        // Start QR code timer
+        function startQRTimer() {
+            let timeLeft = 60;
+            const countdownElement = document.getElementById('countdown');
+            
+            qrTimer = setInterval(() => {
+                timeLeft--;
+                countdownElement.textContent = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(qrTimer);
+                    qrTimer = null;
+                    
+                    // QR code expired
+                    document.getElementById('qrSection').classList.add('hidden');
+                    document.getElementById('connectSection').classList.remove('hidden');
+                    alert('⏰ QR Code expired. Please try again.');
+                }
+            }, 1000);
+        }
+
+        // Cancel connection attempt
+        function cancelConnection() {
+            if (qrTimer) {
+                clearInterval(qrTimer);
+                qrTimer = null;
+            }
+            
+            document.getElementById('qrSection').classList.add('hidden');
+            document.getElementById('connectSection').classList.remove('hidden');
+        }
+
+        // Disconnect WhatsApp
+        async function disconnectWhatsApp() {
+            try {
+                await fetch('/api/whatsapp/disconnect', { method: 'POST' });
+                console.log('🔌 WhatsApp disconnected');
+            } catch (error) {
+                console.error('Disconnect error:', error);
+            }
+        }
+
+        // Generate real numbers with real verification
+        async function generateRealNumbers() {
+            if (!isConnected) {
+                alert('❌ Please connect WhatsApp Web first!');
+                return;
+            }
+            
+            if (isGenerating) {
+                alert('⏳ Generation already in progress!');
+                return;
+            }
+            
+            const country = document.getElementById('countrySelect').value;
+            const quantity = parseInt(document.getElementById('quantity').value);
+            
+            if (!quantity || quantity < 1 || quantity > 20000) {
+                alert('Please enter a valid quantity between 1 and 20,000');
+                return;
+            }
+            
+            if (quantity > 100) {
+                if (!confirm(`⚠️ Generating ${quantity} numbers will take approximately ${Math.round(quantity * 3 / 60)} minutes.\n\nThis uses your real WhatsApp connection. Continue?`)) {
+                    return;
+                }
+            }
+            
+            isGenerating = true;
+            const generateBtn = document.getElementById('generateBtn');
+            const progressSection = document.getElementById('progressSection');
+            
+            generateBtn.disabled = true;
+            generateBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating Real Numbers...';
+            progressSection.classList.remove('hidden');
+            
+            try {
+                // Start generation request
+                const response = await fetch('/api/generate-real-numbers', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ country, quantity })
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Generation request failed');
+                }
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    generationResults = result.numbers;
+                    displayResults(result);
+                    
+                    // Show success message
+                    alert(`🎉 Generation Complete!\n\n✅ Active: ${result.active}\n❌ Inactive: ${result.inactive}\n📊 Success Rate: ${result.successRate}`);
+                } else {
+                    throw new Error(result.error || 'Generation failed');
+                }
+                
+            } catch (error) {
+                console.error('Generation error:', error);
+                alert('❌ Generation failed: ' + error.message);
+            } finally {
+                isGenerating = false;
+                generateBtn.disabled = false;
+                generateBtn.innerHTML = '<i class="fas fa-search"></i> Generate & Verify Real Numbers';
+                progressSection.classList.add('hidden');
+            }
+        }
+
+        // Display generation results
+        function displayResults(result) {
+            document.getElementById('resultsSection').classList.remove('hidden');
+            
+            // Update statistics
+            document.getElementById('activeCount').textContent = result.active;
+            document.getElementById('inactiveCount').textContent = result.inactive;
+            document.getElementById('successRate').textContent = result.successRate;
+            
+            // Display numbers list
+            const numbersList = document.getElementById('numbersList');
+            let html = '';
+            
+            result.numbers.forEach((item, index) => {
+                const statusClass = item.isActive ? 'active' : 'inactive';
+                const statusIcon = item.isActive ? '✅' : '❌';
+                const statusText = item.isActive ? 'WhatsApp Active' : 'Not on WhatsApp';
+                
+                html += `
+                    <div class="result-item ${statusClass}">
+                        <div>
+                            <strong style="font-family: 'Courier New', monospace; font-size: 16px;">${item.number}</strong>
+                            <br>
+                            <small style="color: #666;">${item.operator} • ${item.country}</small>
+                            <span style="margin-left: 10px; font-weight: bold;">${statusIcon} ${statusText}</span>
+                        </div>
+                        <div>
+                            ${item.isActive ? `
+                                <button onclick="openWhatsApp('${item.number}')" style="background: #25d366; color: white; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; margin-right: 5px;">
+                                    <i class="fab fa-whatsapp"></i> Open
+                                </button>
+                            ` : ''}
+                            <button onclick="copyNumber('${item.number}')" style="background: #007bff; color: white; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer;">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            numbersList.innerHTML = html;
+            
+            // Scroll to results
+            document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Helper functions
+        function openWhatsApp(number) {
+            const cleanNumber = number.replace(/[^\d]/g, '');
+            window.open(`https://wa.me/${cleanNumber}`, '_blank');
+        }
+
+        function copyNumber(number) {
+            navigator.clipboard.writeText(number).then(() => {
+                alert('📋 Number copied to clipboard!');
+            });
+        }
+
+        function copyActiveNumbers() {
+            const activeNumbers = generationResults
+                .filter(item => item.isActive)
+                .map(item => item.number)
+                .join('\n');
+            
+            if (activeNumbers) {
+                navigator.clipboard.writeText(activeNumbers).then(() => {
+                    alert(`📋 Copied ${generationResults.filter(item => item.isActive).length} active numbers to clipboard!`);
+                });
+            } else {
+                alert('❌ No active numbers to copy!');
+            }
+        }
+
+        function exportActiveNumbers() {
+            const activeNumbers = generationResults.filter(item => item.isActive);
+            
+            if (activeNumbers.length === 0) {
+                alert('❌ No active numbers to export!');
+                return;
+            }
+            
+            const data = {
+                export_date: new Date().toISOString(),
+                generator: 'Real WhatsApp Web Verification',
+                total_verified: generationResults.length,
+                active_count: activeNumbers.length,
+                success_rate: ((activeNumbers.length / generationResults.length) * 100).toFixed(1) + '%',
+                active_numbers: activeNumbers
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `real_whatsapp_numbers_${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function clearResults() {
+            if (confirm('Clear all results?')) {
+                document.getElementById('resultsSection').classList.add('hidden');
+                generationResults = [];
+            }
+        }
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', function() {
+            if (connectionCheckInterval) {
+                clearInterval(connectionCheckInterval);
+            }
+            if (qrTimer) {
+                clearInterval(qrTimer);
+            }
+        });
+    </script>
+</body>
+</html>

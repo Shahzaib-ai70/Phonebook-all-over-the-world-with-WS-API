@@ -1,0 +1,17 @@
+{
+  "name": "real-whatsapp-generator",
+  "version": "1.0.0",
+  "description": "Real WhatsApp number generator with actual verification",
+  "main": "real-whatsapp-server.js",
+  "scripts": {
+    "start": "node real-whatsapp-server.js"
+  },
+  "dependencies": {
+    "whatsapp-web.js": "^1.19.5",
+    "qrcode": "^1.5.3",
+    "express": "^4.18.2",
+    "socket.io": "^4.7.2"
+  },
+  "author": "WhatsApp Generator",
+  "license": "MIT"
+}
